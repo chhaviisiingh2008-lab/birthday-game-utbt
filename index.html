@@ -1,0 +1,3110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday UTBT</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    image-rendering:pixelated;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    overflow:hidden;
+    background:#70c5ce;
+}
+
+canvas{
+    display:block;
+}
+
+#score{
+    position:absolute;
+    top:20px;
+    width:100%;
+    text-align:center;
+    font-size:64px;
+    font-weight:bold;
+    color:white;
+    text-shadow:
+        4px 4px 0 #000,
+        -2px -2px 0 #000,
+        2px -2px 0 #000,
+        -2px 2px 0 #000;
+    z-index:10;
+}
+
+#checkpointText{
+
+    position:absolute;
+
+    top:95px;
+    left:25px;
+
+    font-size:26px;
+
+    color:white;
+
+    font-weight:bold;
+
+    text-shadow:
+        3px 3px 0 #000;
+
+    z-index:30;
+
+    opacity:0;
+
+    transition:opacity 0.4s;
+}
+
+.screen{
+
+    position:absolute;
+    width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    background:rgba(0,0,0,0.35);
+    color:white;
+
+    z-index:50;
+}
+
+#stageSelect,
+#endlessMenu,
+#gallery{
+   overflow-y:auto;
+   padding:20px 0;
+}
+
+#gameOver,
+#messagePopup{
+    display:none;
+}
+
+.title{
+    font-size:72px;
+    margin-bottom:20px;
+    text-shadow:5px 5px #000;
+}
+
+.subtitle{
+    font-size:24px;
+    margin-bottom:25px;
+}
+
+button{
+    padding:16px 34px;
+    border:none;
+    border-radius:12px;
+    background:#ffd93d;
+    font-size:22px;
+    font-weight:bold;
+    cursor:pointer;
+    margin:8px;
+    box-shadow:0 4px #c89d00;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.difficulty{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.selected{
+    background:#ff9d00;
+}
+
+#choiceButtons{
+    display:flex;
+    gap:12px;
+}
+#sidePhotos img{
+
+    position:absolute;
+
+    width:170px;
+    height:170px;
+
+    object-fit:cover;
+
+    border-radius:18px;
+
+    border:5px solid white;
+
+    box-shadow:0 8px 18px rgba(0,0,0,0.4);
+
+    transition:transform 0.25s;
+
+    z-index:1;
+}
+
+#sidePhotos img{
+
+    position:absolute;
+
+    width:170px;
+    height:170px;
+
+    object-fit:cover;
+
+    border-radius:18px;
+
+    border:5px solid white;
+
+    box-shadow:0 8px 18px rgba(0,0,0,0.4);
+
+    transition:transform 0.25s;
+
+    z-index:1;
+}
+
+/* LEFT SIDE */
+.leftTop{
+    left:40px;
+    top:120px;
+    transform:rotate(-6deg);
+}
+
+.leftBottom{
+    left:90px;
+    bottom:100px;
+    transform:rotate(5deg);
+}
+
+/* RIGHT SIDE */
+.rightTop{
+    right:40px;
+    top:120px;
+    transform:rotate(6deg);
+}
+
+.rightBottom{
+    right:90px;
+    bottom:100px;
+    transform:rotate(-5deg);
+}
+
+.leftPhoto{
+    transform:rotate(-6deg);
+}
+
+.rightPhoto{
+    transform:rotate(6deg);
+}
+#muteBtn{
+
+    position:absolute;
+
+    top:20px;
+    right:20px;
+
+    z-index:100;
+
+    font-size:18px;
+
+    padding:12px 18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="score">0</div>
+
+<div id="checkpointText">
+    Checkpoint Saved!
+</div>
+
+<div id="startScreen" class="screen">
+
+    <div class="title">
+        Birthday UTBT
+    </div>
+
+    <div class="subtitle">
+        Press W, ↑, SPACE or Click
+    </div>
+
+<div id="sidePhotos">
+
+<img src="Child 1.jpeg" class="leftTop">
+
+<img src="Child 2.jpeg" class="leftBottom">
+
+<img src="Child 3.jpeg" class="rightTop">
+
+<img src="Child 4.jpeg" class="rightBottom">
+
+</div>
+
+
+<button id="muteBtn" onclick="toggleMute()">
+    🔊 Sound: ON
+</button>
+
+    <div class="difficulty">
+
+        <button
+            id="easyBtn"
+            class="selected"
+            onclick="setDifficulty('easy')"
+        >
+            Easy
+        </button>
+
+        <button
+            id="mediumBtn"
+            onclick="setDifficulty('medium')"
+        >
+            Medium
+        </button>
+
+        <button
+            id="hardBtn"
+            onclick="setDifficulty('hard')"
+        >
+            Hard
+        </button>
+
+    </div>
+
+<button onclick="startGame()">
+    Start Game
+</button>
+
+
+<button onclick="openFullGallery()">
+    View All Messages
+</button>
+
+<button onclick="openStageSelect()">
+   Stages
+</button>
+
+
+
+</div>
+
+<div id="gameOver" class="screen">
+
+    <div class="title">
+        Game Over
+    </div>
+
+    <div
+        id="finalScore"
+        class="subtitle"
+    >
+        Score: 0
+    </div>
+
+    <button onclick="restartGame()">
+        Continue From Checkpoint
+    </button>
+
+    <button onclick="fullRestart()">
+        Restart From Beginning
+    </button>
+
+<button onclick="openGallery()">
+Message Gallery
+</button>
+
+<button onclick="openStageSelect()">
+   Select Stage
+</button>
+
+</div>
+
+<div id="messagePopup" class="screen">
+
+    <div
+        id="messageSender"
+        class="title"
+        style="font-size:48px;"
+    >
+        Message from:
+    </div>
+
+    <div
+        id="messagePrompt"
+        class="subtitle"
+        style="
+            max-width:700px;
+            text-align:center;
+            line-height:1.5;
+        "
+    >
+        Do you wish to read it?
+    </div>
+
+    <div id="choiceButtons">
+
+        <button onclick="readMessage()">
+            Yes
+        </button>
+
+        <button onclick="rejectMessage()">
+            No
+        </button>
+
+    </div>
+
+    <div
+        id="fullMessage"
+        class="subtitle"
+        style="
+display:none;
+max-width:800px;
+text-align:center;
+line-height:1.7;
+white-space:pre-line;
+overflow-y:auto;
+max-height:45vh;
+padding-right:10px;
+"
+    ></div>
+
+    <div id="messageButtons" style="display:none;">
+
+        <button onclick="nextPage()" id="nextPageBtn">
+            Next Page
+        </button>
+
+        <button onclick="continueGame()" id="continueBtn">
+            Continue
+        </button>
+
+        <button onclick="restartGame()">
+            Checkpoint
+        </button>
+
+        <button onclick="fullRestart()">
+            Restart
+        </button>
+
+    </div>
+
+
+
+
+ 
+
+</div>
+
+<div
+    id="gallery"
+    class="screen"
+    style="display:none;"
+>
+
+    <div class="title">
+        Message Gallery
+    </div>
+
+    <div
+        id="galleryButtons"
+        style="
+            display:flex;
+            gap:12px;
+            flex-wrap:wrap;
+            justify-content:center;
+            margin-top:20px;
+        "
+    ></div>
+
+    <div
+        id="galleryMessage"
+        class="subtitle"
+        style="
+            display:none;
+            max-width:800px;
+            text-align:center;
+            line-height:1.7;
+            white-space:pre-line;
+            overflow-y:auto;
+            max-height:45vh;
+            padding-right:10px;
+        "
+    ></div>
+
+    <button onclick="closeGallery()">
+        Close
+    </button>
+
+</div>
+
+<div
+    id="endlessMenu"
+    class="screen"
+    style="display:none;"
+>
+
+    <div class="title">
+        Endless Modes
+    </div>
+
+    <button onclick="startSpecificEndless('classic')">
+        Normal
+    </button>
+
+    <button onclick="startSpecificEndless('chaos')">
+        Normal + Disasters
+    </button>
+
+    <button onclick="startSpecificEndless('disaster')">
+        Disaster Only
+    </button>
+
+    <button onclick="startSpecificEndless('earthquake')">
+        Earthquake Only
+    </button>
+
+    <button onclick="startSpecificEndless('blizzard')">
+        Blizzard Only
+    </button>
+
+    <button onclick="startSpecificEndless('volcano')">
+        Volcano Only
+    </button>
+
+    <button onclick="startSpecificEndless('space')">
+        Space Only
+    </button>
+
+    <button onclick="startSpecificEndless('underwater')">
+        Underwater Only
+    </button>
+
+    <button onclick="closeEndlessMenu()">
+        Back
+    </button>
+
+</div>
+
+<div
+    id="stageSelect"
+    class="screen"
+    style="display:none;"
+>
+
+    <div class="title">
+        Select Stage
+    </div>
+
+    <div
+        id="stageButtons"
+        style="
+ display:flex;
+flex-direction:column;
+align-items:center;
+
+gap:12px;
+
+justify-content:flex-start;
+
+max-width:900px;
+max-height:55vh;
+
+overflow-y:auto;
+
+padding:20px 10px;
+
+"
+
+    ></div>
+<button onclick="closeStageSelect()">
+    Close
+</button>
+
+</div>
+
+
+
+<canvas id="game"></canvas>
+
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const menuMusic = new Audio("menu.mp3");
+
+const flapSound = new Audio("flap.mp3");
+
+const deathSound = new Audio("death.mp3");
+
+const rainSound = new Audio("rain.mp3");
+
+const blizzardSound = new Audio("blizzard.mp3");
+
+const volcanoSound = new Audio("volcano.mp3");
+
+const spaceSound = new Audio("space.mp3");
+
+const underwaterSound = new Audio("underwater.mp3");
+const earthquakeSound = new Audio("earthquake.mp3");
+menuMusic.volume = 0.12;
+
+flapSound.volume = 0.18;
+deathSound.volume = 0.22;
+
+rainSound.volume = 0.08;
+blizzardSound.volume = 0.08;
+volcanoSound.volume = 0.09;
+spaceSound.volume = 0.07;
+underwaterSound.volume = 0.08;
+earthquakeSound.volume = 0.10;
+
+
+/* PASTE BELOW HERE */
+function stopEnvironmentSounds(){
+
+    rainSound.pause();
+    blizzardSound.pause();
+    volcanoSound.pause();
+    spaceSound.pause();
+    underwaterSound.pause();
+
+    rainSound.currentTime = 0;
+    blizzardSound.currentTime = 0;
+    volcanoSound.currentTime = 0;
+    spaceSound.currentTime = 0;
+    underwaterSound.currentTime = 0;
+earthquakeSound.currentTime = 0;
+}
+
+
+menuMusic.loop = true;
+
+rainSound.loop = true;
+
+blizzardSound.loop = true;
+
+volcanoSound.loop = true;
+
+spaceSound.loop = true;
+
+underwaterSound.loop = true;
+earthquakeSound.loop = true;
+menuMusic.volume = 0.12;
+flapSound.volume = 0.18;
+deathSound.volume = 0.22;
+rainSound.volume = 0.08;
+blizzardSound.volume = 0.08;
+volcanoSound.volume = 0.09;
+spaceSound.volume = 0.07;
+underwaterSound.volume = 0.08;
+earthquakeSound.volume = 0.10;
+
+
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const groundHeight = 85;
+
+let gameRunning = false;
+let gameStarted = false;
+
+let score = 0;
+
+let pipeGap = 190;
+let pipeSpeed = 3;
+let currentGravity = 0.34;
+let currentJump = -5.8;
+
+
+let currentPipeSpeed = 3;
+
+let checkpointScore = 0;
+let checkpointMessageIndex = 0;
+let checkpointWeather = "day";
+
+let currentWeather = "day";
+let currentStage = 1;
+let endlessMode = false;
+let mode = "story";
+
+let currentEnvironment = "normal";
+
+let endlessType = "classic";
+let muted = false;
+
+
+const environments = [
+
+    "normal",
+    "earthquake",
+    "blizzard",
+    "volcano",
+    "space",
+    "underwater"
+
+];
+
+
+const weatherTypes = [
+
+    "day",
+    "sunset",
+    "night",
+    "rain"
+
+];
+
+let birthdayMessages = [
+
+{
+    from:"Mansi",
+
+    text:
+`Happy birthday, Filly Sellow! I hope your day is filled with good vibes, great food, and all the things that make you happiest.
+
+You’ve always been someone who makes me cry laughing and I’m really grateful to have you as a friend.
+
+Here’s to more laughs, memories, and crazy moments in the year ahead.
+
+Stay the same awesome person you are and keep chasing everything you want in life.
+
+Have an amazing birthday!`
+},
+
+{
+   from:"Arnav",
+
+   text:
+`Happy Birthday Utkarsh
+
+Humne shayad itna zyada time saath spend nahi kiya, but jitna bhi kiya woh sab kaafi memorable raha. Chahe woh heavy rain wali ride ho ya trek ka fun, har moment mast tha.
+
+Tere saath vibe hamesha chill aur genuine rehti hai. Tu ek solid banda hai bhai, hamesha khush reh, maze kar, aur life mein bohot aage badh.
+
+Have a great one`
+},
+
+
+{
+from:"Devang",
+
+text:
+`Happy Birthday buddy!
+
+We’ve shared so many moments together — fun, the lows, trips (thankfully not the accident haha), bunks and bakchodi. The stories we'll be telling to our children.
+
+Stay the same crazy genuine guy :))`
+}
+
+,
+
+{
+    from:"Subhansh",
+
+    text:
+`Happy Birthday Utkarsh!
+
+You've really been one of the most helpful and trustworthy people around me. Marked proxies and saved me with free attendance whenever possible.
+
+Helped me during my research paper presentation by taking mock presentations and boosting my confidence. Honestly, this would not have felt as special winning the Best Research Paper Award without your support behind the scenes.
+
+You are always there for people when they need help and that’s something very rare.
+
+Hope this year brings you lots of happiness, success, and all you deserve. Stay the same, bhai!`
+}
+,
+
+{
+    from:"Pratyush",
+
+    text:
+`Another year older, and you are still that same ridiculously nice, sweet and welcoming guy who always makes me feel included. You just have this gift of making people feel seen and comfortable.
+
+I still remember the time when I first met you. You were lying flat on your bed like a Pokémon chilling horizontally, then you suddenly started yapping like nothing happened.
+
+Well thanks to Abhinay for that one. And thank you too for not helping me in my MP EC ETE😍.
+
+Happy Birthday Utkarsh!
+
+Keep lighting up the room like a tall goofy skyscraper.`
+},
+{
+    from:"Tanish",
+
+    text:
+`Happy Birthday, Utkarsh!!
+
+You’re one of the best friends I’ve made since our first year of college.
+
+Fun fact: Pehli baar kisiki proxy bhi teri lagayi thi maine dv me.
+
+Wishing you a fantastic and joyful year ahead man.
+
+Btw party chahiye hai mereko.`
+},
+
+{
+    from:"Rishi",
+
+    text:
+`Happy Birthday, Utkarsh!
+
+Honestly, you’re one of those people who naturally make things better just by being around. Whether it’s random conversations, jokes, helping out at the right time, or just your vibe in general, you’ve always been a genuinely good friend.
+
+You have this calm and positive energy that people appreciate a lot more than they probably say out loud.
+
+I hope this year brings you everything you’re working for — success, happiness, great memories, and lots of reasons to smile.
+
+Stay the same amazing person you are, and never lose that spark.
+
+Wishing you an incredible birthday and an even better year ahead! 🎉❤️
+
+__RISHI`
+},
+
+{
+    from:"Abhinay",
+
+
+
+ text:
+`Hillow Hillow
+
+Happy 19th Birthday Utkarsh (UTBT) 😛
+
+I know this letter sound sarita vihar But anyway
+
+Honestly, I’m really grateful that life somehow made us together meet through that random WhatsApp groop and then ended up putting us in the same hostel room exactly how we wanted. From the very Beginning, you’ve been one of the kindest people I’ve ever met yet so chill and cool. My parents liked you at first glance itself, and that itself speaks so much of you. The respect you show, the way you treat people, your kindness… genuinely too good to be a man. I might sound gay it’s finee…. (Slay!!!). Even after Sem1 separated our rooms, our friendship never changed. Happy about that. One sweet moment was in the initial days both of us fell sick. Even while you were sick yourself, you took care of me, ordered food for me, checked up on me and helped me out. And THAT! Means alot to me, more than I ever said.
+
+And ofcourse that day our lil bitch Aarnav during Sem-1 midterms. The way both of us instantly understood he was acting and started laughing behind his back still a funny memory 😭 You’re genuinely a handsome guy with a kind heart and an amazing human overall. ♡
+
+I hope this year gives everything you deserve and lots of unforgettable memories. STAY THE SAME. The world need more people like YOU,
+
+HAPPY Birthday once again (Burger) (Bounce) (touch) (touch)
+
+Can I know “What’s the time” when you read this??`
+},
+
+{
+    from:"Shivam",
+
+    text:
+`Happy birthday, nigga 🤩! Even though we don’t meet as often as I’d like, it’s crazy how we can pick up right where we left off every time we talk. The fact that we only catch up once in a while but you still know everything going on in my life says a lot about our bond. I really appreciate having someone like you my low maintenance pookie 😘. Hope this year brings you everything you’ve been working towards. Let’s meet up as soon as my exams are over 😋`
+},
+
+{
+from:"Aditya",
+
+text:
+`Happy Birthday utkarsh baby 😻😘
+
+Honestly, college started and somehow we just clicked instantly. Didn’t expect ki itni acchi friendship ho jayegi this fast. From the start, tere saath har scene fun raha hai. Aur haan, I still haven’t forgiven you for stealing my bestie Ojesssss rom me 🥰🔪
+
+The baarish wali scooty rides, random Jaipur rides, Hathni Kund ka crazy trek, hostel ki late night bakchodi — sab top tier memories hain. From sem 1 ke among us sessions to sem 2 ke smash karta phase, pura journey mast tha. And those random peaceful dinners after all the chaos somehow became one of my favourite parts too.
+
+Gym mein ego lifting karke khud ko strongest banda samajhna, phir next day body pain se marna😔. But honestly, tere saath even the most random moments become memorable.
+
+ Bhai sach btaun toh You’re genuinely one of the most fun and real people to be around. Stay the same, keep vibing, keep annoying everyone with your bakchodi, and keep doing great in life.
+
+Have an amazing birthday bhai 🫂💞` }
+,
+
+{
+   from:"Aaryaman",
+
+   text:
+`Yoooo happy birthday utkarsh, hope you have an amazing day and an awesome year ahead. Youre an awesome friend and its so easy picking things off w you even after not talking for a while. I miss playing minecraft with you, youre the goat.
+I hope you have an awesome birthday my g and have fun`
+}
+, 
+
+{
+   from:"Naman",
+
+   text:
+`Happy Birthday, Utkarsh🎂🎉
+You’re genuinely one of the best person to have around. The way you’re always helpful and supportive, no matter the situation, really shows what kind of person you are. Your calm nature makes everyone feel comfortable around you, and honestly, your cute and simple personality is what makes you even more special. You have this quiet vibe that people naturally like and respect. I’m really lucky to have a friend like you, brother. Wishing you lots of happiness, success, good health, and unforgettable memories this year. Stay the same amazing person you are!
+
+                                                 Naman
+`
+}, 
+{
+   from:"Souvik",
+
+   text:
+`NIGGGGAAAAAAA HOWS GYMMING GOING? U RMEMEBR WHAT U PROMISED ME RIGHT. Ehe I remember~. Anyways aaaaa its been a while we haven’t really been in touch cus ima be real college is eating up all my time, but yay atleast this gives us more time to talk hehe matlab ab toh hangout lambaaaa chaleggaaaaaaa. 
+
+HAPPYYYY BIRTHDAAYYYYYYYY POOOOKIEIEEEEEEEEEEEEEÉ  BRO WE TURNED 19 WHAT THE FUCK ITS SUCHAN AWEKWARD AGE NA ki like 18 pe legal ho jaate hai and 20 is uncle material.
+
+but ima still call u unc cus u practically are one with them dad jokes. Bro I cant wait to hangout again jab tu aayega man I missed school walli vibes. Ab toh pta nhi college mei kya hi ho rha we will talk got a lot of shit to share, u better have some as wel. And aapko toh driving bhi aati haaiiiii toh gedi kab marne chaloge btao btao.
+
+and cmon is saal zyada baat krte hai oye reels bhejiyo aur, use hi mei shivam ke saath rehta hu touch mei. Abhi I js came back from vivas and im like ki bhenchod bs 2 din aur and I can finally chillllll, and then 17th around ko partyyyyyyyyyy jo tu deggggagaaaaaaaaaaaaaaaaaaaaa yyyayyayayayayayyayayayayyayayayayayyayayyyayayayayayya 
+im sure my excitement is obvious bs u shivam and maybe a couple more dost reh gye school se jinse milne ka mnn krta bohot cus ahh kabhi kabhi college mei dimag kharab ho jaata hai ohir school ki yaad aati hai. Like rn.Lets start planning fun stuff soon my precious, ek toh one thing is certain ki ham July end mei jaayenge spiderman dekhne fs theres nobody id rstehr go with than yall, wel maybe someone else uski baat krungaa baad mei hihihi
+
+anyways bohot yap krliya, I don’t know how your year has been like, god knows mines been hectic and I can bet yours was too cuss c’mon btech toh nahi hi hone wala smooth but yoooooooo first year completed successfully man so proud of my birthday boy
+
+lets talk more this year niga plesse please Minecraft server pleaseplease potato smp please please aryash vagera ki bhi yaad asti hai plese please college mei koi ni actually Minecraft wala plee pelaee meri Minecraft ki habit Dheere Dheere choot rhi hai please please maze krne hai wapas. I need my lukesploison98 back
+
+anyways have funn niggaman delhi wapas aagye ab toh nonstop dates pe bhi  jaaoge hamare saath and side bandi names chhavi ke saath, paise bohto jaldi khatam hone wale aapke iss few months toh u beter be ready babe. Have a grand 19th
+`
+} ,
+
+{
+   from:"AJN",
+
+   text:
+`HAPPY BIRTHDAY UTTTTTT🥰🥰🥰🥰
+
+from a random dm to being roomies for a whole year, its genuinely crazy. still remember day 1 meeting you and both you and abhinay being sick(thanks for getting me ill too btw). i mean theres so much to say theres no way i can fit it all in one para but ill try my best to pay my respects to the lord of sloth and gluttony👹
+
+GOATED roomie and friend, all from having fun to bedrotting together. kitnaaaa brainrot like charge pe rakhde, maloom hai kya, filter blocked, LEH spam, clash royale bs, our brains have literally melted. gym arc bhi crazy hogaya(not natty anymore🤫🤫). har exam ke pehle chugh gaye bolke phir bhi  dene jaana😭. 
+
+this year’s been so fun, and i wanted to say thanks for being a part of it. you made everything way more fun and memorable and it wouldn’t have been the same without you 🫂. 
+
+theres like so much more to put and say in here but to ensure a para stays a para, intro body aur conclusion karke khatam kardeta hu 😭
+
+anyways, HAPPY BIRTHDAY UT, hope you have the best year ahead. more fun, more brainrot, and hopefully slightly less academic downfall. thanks for making hostel life this fun, take care and ENJOY YOUR DAY, love you ill see you soon😘😘😘
+`
+}
+, 
+
+{
+   from:"Chhavi",
+
+   text:
+`Two years ago, wait omg actually no 3 yearss ago I met you, my favourite person. I really hope you liked this gift, giggled I mean it has its errors here and there but I tried making it fun by adding in natural disasters and stuff. Fun fact- some of its a callback to last years gift, like killing you if you say no to seeing a message, the music (if I added it in) being pacmans music. i also tried making pacman but it seemed boring I MEAN I COULDVE MADE IT WORK BUT THEN WAS LIKE NAH LETS GO W FLAPPY. I randomly asked you if you like flappy bird one day. ALSO THIS IS WHY I DIDNT WANT YOU OPENING MY WHATSAPP THE OTHER DAY BHAI YOUVE NO IDEA HOW MUCH I WAS PANICKING INTERNALLY WHEN UOU SAW SOUVIK THERE BECAUSE SHITTT NIOW YOU KNOIW HES A PART OF THIS.
+Okay Im rambling.
+Utkarsh, you mean the world to me, youve been there for me through thick and thin and Im truly grateful to have met you. This year weve gotten so close, yk every year I think to myself "wow i barely knew the guy last year but I know him sm better ab" and somehow bro summons 10 new personalities, making me love you 10x more. Youre 19 now, crazy. I mean next year youll be 20..then 21(👉👈💍(kidding (noimnot))).
+Im just so excited to be with you, grow up together and watch each other grow and become the best version of ourselves. This year you started gym and theres a VISIBLE difference on your body AND your habits, which Im sooo proud of. Honey you motivate me SO much, like I love squeezing your arm and going hueheuehue doing it and ngl when I come home from gym and squeeze my arm to see if its huehuehue enough yet (and obv its not yet im not as consistent). Also speaking of consistency, youve been so consistent with just being HEALTHY overall. LIKE YOUVE BEEN TRYING TO EAT LESS JUNK, MORE PROTEIN AND JUST OVERALL YOURE DOING A GREAT JOB AND I HOPE TO BE AS CONSISTENT AND DISCIPLINED AS YOU ARE. Giggled I know you sometimes go on a rampage w chips but thats ok we all have cravings. Also GODDD the amount of twss jokes in here but idk who all would see this so. Anyways ill now say a bunch of random things in here so that twss line is upar and not the end because thats not a good end idk. OKAY ANYWAYS, AAA WE ARE SOO GOING TO A CAT CAFE, ADVENTURE PARK, GAMING CAFE, ICE SKATING STUFF LIKE THAT THIS MONTH and overall just explore more places and have fun. Help honestly bhai Ive never enjoyed myself more with anyone* (terms and conditions apply- but know what youre basically fam atp) than I have with you. This year just overall felt like getting closer to each others families slowly while balancing ldr with our schedules, and honestly we did SO well, it doesnt even feel like ldr ngl. OR MORE OF LDR JUST DOESNT AFFECT US SINCE WE'RE ACCUSTOMED TO IT. Im happy where we are right now, and I look forward to where we'll be by the time you turn 20, sighh idk how ill top this year off next year but, I better start saving up abhi se </3. I love you so much, Im proud of everything youve achieved this year, and I look forward to seeing what all you do next year. Omg maybe youd be jacked thatll be nice hehe. But yeah, either way, Im proud of you :))
+Anyways I have some great surprises for you, smiled remember how I randomly sent you a childhood pic of you? I wonder where I got it from<3
+`
+} ,
+
+{
+   from:"???",
+
+   text:
+`I don’t really remember much about life till the age of 8 i.e before you came along. It just feels blurry, because it wasn’t as meaningful. But the day you were born? I don’t think I understood it back then, but something in me knew life had just changed. And honestly, that ended up being one of the happiest things to ever happen to me. Growing up with you didn’t just mean having a younger brother. It meant learning how to care, how to share, how to love someone without conditions. 
+
+You're smart and talented but more than all that, I’m proud of the kind of person you’re becoming. And what I really love about us is that we were never those typical siblings constantly fighting or trying to pull each other down. We actually look out for each other. No matter what happens, where you go, or how much life changes, just remember one thing, I’ve always got your back. I hate that you’re far away right now. But I’m proud of you for building your own life. 
+
+Just keep going. Keep growing. 
+
+Happy Birthday, champ.  
+I love you. Always.
+Naina `
+}
+, 
+
+
+{
+   from:"?????",
+
+   text:
+`Happy  Birthday,  Utkarsh 🎉🎁🎉 
+
+Today you turn 19, and it feels like just yesterday we were holding your tiny hands.
+
+ Watching you grow into such a strong, kind, and wonderful young man has been the greatest blessing of our lives.
+
+You are not just our son, you are our pride, our happiness, and the reason behind so many of our smiles. Every step you take towards your dreams fills our hearts with hope and love.
+
+Life will bring challenges, but always remember-no matter how big you grow, you will always have a home in our arms and strength in our blessings.
+
+May this new chapter of your life bring you success, happiness, and everything your heart desires. Keep shining, keep believing, and never forget how deeply you are loved.
+
+ Happy Birthday once again, beta. 
+
+ Mummy and Papa love you more than words can ever express🎂💐
+ `
+}
+
+
+
+
+];
+
+let currentMessageIndex = 0;
+let unlockedMessages = 0;
+
+
+let disasterAnimation = null;
+
+let pendingDisaster = false;
+let pendingDisasterType = null;
+let disasterStarted = false;
+
+let retryMessageAt = null;
+
+let messagePages = [];
+let currentPage = 0;
+
+function toggleMute(){
+
+    muted = !muted;
+
+    const allSounds = [
+
+        menuMusic,
+        flapSound,
+        deathSound,
+        rainSound,
+        blizzardSound,
+        volcanoSound,
+        spaceSound,
+        underwaterSound,
+        earthquakeSound
+
+    ];
+
+    allSounds.forEach(sound=>{
+
+        sound.muted = muted;
+    });
+
+    document
+        .getElementById("muteBtn")
+        .innerText =
+
+        muted
+        ? "🔇 Sound: OFF"
+        : "🔊 Sound: ON";
+}
+
+function setDifficulty(level){
+
+    document
+        .querySelectorAll(".difficulty button")
+        .forEach(btn => btn.classList.remove("selected"));
+
+    if(level === "easy"){
+
+        pipeGap = 190;
+        pipeSpeed = 3;
+
+        document
+            .getElementById("easyBtn")
+            .classList.add("selected");
+    }
+
+    if(level === "medium"){
+
+pipeGap = 160;
+pipeSpeed = 3.8;
+
+
+        document
+            .getElementById("mediumBtn")
+            .classList.add("selected");
+    }
+
+if(level === "hard"){
+
+   pipeGap = 135;
+pipeSpeed = 5.2;
+
+        document
+            .getElementById("hardBtn")
+            .classList.add("selected");
+    }
+}
+
+const bird = {
+
+    x:180,
+    y:canvas.height/2,
+
+    width:48,
+    height:36,
+
+    velocity:0,
+
+    gravity:0.22,
+
+   jump:-5.4,
+
+    rotation:0
+};
+
+let pipes = [];
+let volcanoRocks = [];
+let underwaterFish = [];
+let spaceMeteors = [];
+function changeWeather(){
+
+    rainSound.pause();
+
+    rainSound.currentTime = 0;
+
+    currentWeather =
+
+        weatherTypes[
+            Math.floor(
+                Math.random() * weatherTypes.length
+            )
+        ];
+
+    if(currentWeather === "rain"){
+
+        rainSound.play();
+    }
+}
+
+
+
+   
+
+function showCheckpointText(){
+
+    const txt =
+        document.getElementById(
+            "checkpointText"
+        );
+
+    txt.style.opacity = "1";
+
+    setTimeout(()=>{
+
+        txt.style.opacity = "0";
+
+    },1800);
+}
+
+function paginateMessage(text){
+
+    messagePages = [];
+
+    currentPage = 0;
+
+    const chunkSize = 550;
+
+    for(
+        let i=0;
+        i<text.length;
+        i+=chunkSize
+    ){
+
+        messagePages.push(
+
+            text.slice(
+                i,
+                i + chunkSize
+            )
+        );
+    }
+}
+
+function showCurrentPage(){
+
+    document
+        .getElementById("fullMessage")
+        .innerText =
+
+        messagePages[currentPage];
+
+    if(
+        currentPage >=
+        messagePages.length - 1
+    ){
+
+        document
+            .getElementById("nextPageBtn")
+            .style.display = "none";
+
+        document
+            .getElementById("continueBtn")
+            .style.display = "inline-block";
+
+    }else{
+
+        document
+            .getElementById("nextPageBtn")
+            .style.display = "inline-block";
+
+        document
+            .getElementById("continueBtn")
+            .style.display = "none";
+    }
+}
+
+function nextPage(){
+
+    currentPage++;
+
+    showCurrentPage();
+}
+
+function resetGame(){
+
+    pipes = [];
+
+    bird.y = canvas.height/2;
+    bird.velocity = 0;
+    bird.rotation = 0;
+
+    score = checkpointScore;
+
+    currentMessageIndex =
+        checkpointMessageIndex;
+
+    currentWeather =
+        checkpointWeather;
+
+    document
+        .getElementById("score")
+        .innerText = score;
+}
+
+function createPipe(){
+
+    const playableHeight =
+        canvas.height - groundHeight;
+
+    const positions = [
+        70,
+        120,
+        170,
+        230,
+        290,
+        350,
+        410
+    ];
+
+    let gapY =
+
+        positions[
+            Math.floor(
+                Math.random() * positions.length
+            )
+        ];
+
+    if(gapY + pipeGap > playableHeight - 40){
+
+        gapY =
+            playableHeight - pipeGap - 40;
+    }
+
+    pipes.push({
+
+        x:canvas.width + 100,
+
+        width:65,
+
+        top:gapY,
+
+        bottom:gapY + pipeGap,
+
+        passed:false
+    });
+}
+
+function drawBackground(){
+
+    if(currentWeather === "day"){
+        ctx.fillStyle = "#70c5ce";
+    }
+
+    if(currentWeather === "sunset"){
+        ctx.fillStyle = "#f59e57";
+    }
+
+    if(currentWeather === "night"){
+        ctx.fillStyle = "#1e2b5c";
+    }
+
+    if(currentWeather === "rain"){
+        ctx.fillStyle = "#5c7c99";
+    }
+if(currentEnvironment === "space"){
+    ctx.fillStyle = "#050816";
+}
+
+if(currentEnvironment === "underwater"){
+    ctx.fillStyle = "#1f6fa5";
+}
+
+if(currentEnvironment === "volcano"){
+    ctx.fillStyle = "#7a1f00";
+}
+
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    ctx.fillStyle =
+        "rgba(255,255,255,0.7)";
+
+    for(let i=0;i<5;i++){
+
+        let x = i * 320 + 80;
+
+        ctx.beginPath();
+
+        ctx.arc(x,100,30,0,Math.PI*2);
+        ctx.arc(x+35,90,40,0,Math.PI*2);
+        ctx.arc(x+70,100,30,0,Math.PI*2);
+
+        ctx.fill();
+    }
+
+    ctx.fillStyle = "#8fe35a";
+
+    ctx.fillRect(
+        0,
+        canvas.height-groundHeight,
+        canvas.width,
+        25
+    );
+
+    ctx.fillStyle = "#d9a066";
+
+    ctx.fillRect(
+        0,
+        canvas.height-groundHeight+25,
+        canvas.width,
+        60
+    );
+if(currentEnvironment === "blizzard"){
+
+    ctx.fillStyle =
+        "rgba(255,255,255,0.18)";
+
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    for(let i=0;i<120;i++){
+
+        ctx.fillStyle = "white";
+
+        ctx.beginPath();
+
+        ctx.arc(
+
+            (i * 37 + Date.now()/12)
+            % canvas.width,
+
+            (i * 53 + Date.now()/18)
+            % canvas.height,
+
+            2,
+
+            0,
+
+            Math.PI * 2
+        );
+
+        ctx.fill();
+    }
+}
+
+}
+
+function drawBird(){
+
+    ctx.save();
+
+    ctx.translate(
+        bird.x + bird.width/2,
+        bird.y + bird.height/2
+    );
+
+ctx.rotate(gameStarted ? bird.rotation : 0);
+
+    ctx.fillStyle = "#ffd93d";
+    ctx.fillRect(-24,-18,48,36);
+
+    ctx.fillStyle = "#f5b700";
+    ctx.fillRect(-6,-2,22,14);
+
+    ctx.fillStyle = "white";
+    ctx.fillRect(10,-10,12,12);
+
+    ctx.fillStyle = "black";
+    ctx.fillRect(15,-5,5,5);
+
+    ctx.fillStyle = "#ff8c00";
+    ctx.fillRect(24,-2,16,8);
+if(currentEnvironment === "underwater"){
+
+    ctx.fillStyle = "#87CEFA";
+
+    ctx.fillRect(
+        -5,
+        -8,
+        18,
+        14
+    );
+}
+if(currentEnvironment === "space"){
+
+    ctx.strokeStyle = "white";
+
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+
+    ctx.arc(
+        0,
+        0,
+        28,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.stroke();
+}
+
+    ctx.restore();
+}
+
+function drawPipes(){
+
+
+    pipes.forEach(pipe=>{
+
+        ctx.fillStyle = "#7fd14c";
+
+        ctx.fillRect(
+            pipe.x,
+            0,
+            pipe.width,
+            pipe.top
+        );
+
+        ctx.fillStyle = "#69bb3f";
+
+        ctx.fillRect(
+            pipe.x-4,
+            pipe.top-18,
+            pipe.width+8,
+            18
+        );
+
+        ctx.fillStyle = "#7fd14c";
+
+        ctx.fillRect(
+            pipe.x,
+            pipe.bottom,
+            pipe.width,
+            canvas.height-pipe.bottom-groundHeight
+        );
+
+        ctx.fillStyle = "#69bb3f";
+
+        ctx.fillRect(
+            pipe.x-4,
+            pipe.bottom,
+            pipe.width+8,
+            18
+        );
+    });
+}
+
+function drawVolcanoRocks(){
+
+    if(currentEnvironment !== "volcano"){
+        return;
+    }
+
+    ctx.fillStyle = "#ff5a00";
+
+    volcanoRocks.forEach(rock=>{
+
+        ctx.beginPath();
+
+        ctx.arc(
+            rock.x,
+            rock.y,
+            rock.size,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+    });
+}
+function drawUnderwaterFish(){
+
+    if(currentEnvironment !== "underwater"){
+        return;
+    }
+
+    underwaterFish.forEach(fish=>{
+
+        ctx.fillStyle = "#ff9933";
+
+        ctx.beginPath();
+
+        ctx.ellipse(
+            fish.x,
+            fish.y,
+            fish.width/2,
+            fish.height/2,
+            0,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            fish.x - fish.width/2,
+            fish.y
+        );
+
+        ctx.lineTo(
+            fish.x - fish.width/2 - 12,
+            fish.y - 10
+        );
+
+        ctx.lineTo(
+            fish.x - fish.width/2 - 12,
+            fish.y + 10
+        );
+
+        ctx.fill();
+    });
+
+    ctx.fillStyle =
+        "rgba(80,170,255,0.2)";
+
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+}
+function drawSpaceMeteors(){
+
+    if(currentEnvironment !== "space"){
+        return;
+    }
+
+    spaceMeteors.forEach(meteor=>{
+
+        ctx.fillStyle = "#888";
+
+        ctx.beginPath();
+
+        ctx.arc(
+            meteor.x,
+            meteor.y,
+            meteor.size,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+        ctx.strokeStyle = "#bbb";
+
+        ctx.stroke();
+    });
+
+    for(let i=0;i<60;i++){
+
+        ctx.fillStyle = "white";
+
+        ctx.fillRect(
+
+            (i * 97) % canvas.width,
+
+            (i * 53) % canvas.height,
+
+            2,
+
+            2
+        );
+    }
+}
+
+
+function updateBird(){
+
+    if(!gameStarted) return;
+
+bird.velocity += currentGravity;
+
+if(bird.velocity > 7){
+   bird.velocity = 7;
+}
+
+
+
+
+
+
+    bird.y += bird.velocity;
+
+    bird.rotation =
+        Math.min(
+            Math.max(
+                bird.velocity * 0.05,
+                -0.5
+            ),
+            1
+        );
+
+    if(bird.y < 0){
+
+        bird.y = 0;
+        bird.velocity = 0;
+    }
+
+ if(
+    bird.y + bird.height >=
+    canvas.height-groundHeight
+){
+
+    bird.y =
+        canvas.height -
+        groundHeight -
+        bird.height;
+
+    endGame();
+
+    return;
+}
+
+}
+
+function updatePipes(){
+
+    if(!gameStarted) return;
+if(currentEnvironment === "volcano"){
+
+    if(Math.random() < 0.007)
+{
+
+        volcanoRocks.push({
+
+            x: canvas.width + 50,
+
+            y: Math.random() *
+               (canvas.height - 250),
+
+            size: 18 + Math.random() * 14,
+
+            speed: 5 + Math.random() * 2
+        });
+    }
+}
+
+if(currentEnvironment === "underwater"){
+
+   if(Math.random() < 0.006){
+
+
+        underwaterFish.push({
+
+            x: canvas.width + 50,
+
+            y: 80 + Math.random() * (canvas.height - 220),
+
+            width: 40,
+            height: 22,
+
+            speed: 2 + Math.random() * 2
+        });
+    }
+}
+
+if(currentEnvironment === "space"){
+
+  if(Math.random() < 0.007)
+{
+
+        spaceMeteors.push({
+
+            x: canvas.width + 50,
+
+            y: Math.random() * (canvas.height - 180),
+
+           size: 10 + Math.random() * 8,
+
+            speed: 4 + Math.random() * 3
+        });
+    }
+}
+
+
+
+    pipes.forEach(pipe=>{
+
+let dynamicPipeSpeed =
+currentPipeSpeed + Math.min(score * 0.06, 4);
+
+
+
+
+        pipe.x -= dynamicPipeSpeed;
+
+        if(
+            !pipe.passed &&
+            pipe.x + pipe.width < bird.x
+        ){
+
+            pipe.passed = true;
+
+            score++;
+if(
+    mode === "endless" &&
+    score > 0 &&
+    score % 10 === 0 &&
+    !pipe.environmentChanged
+){
+
+    pipe.environmentChanged = true;
+
+    changeEnvironment();
+}
+
+
+currentStage =
+Math.floor(score / 10) + 1;
+
+            document
+                .getElementById("score")
+                .innerText = score;
+
+           if(
+    retryMessageAt !== null &&
+    score >= retryMessageAt &&
+    !endlessMode
+)
+{
+
+                retryMessageAt = null;
+
+                pauseForMessage();
+            }
+
+            if(
+                pendingDisaster &&
+                !disasterStarted
+            ){
+
+                disasterStarted = true;
+
+                gameRunning = false;
+
+                setTimeout(()=>{
+
+                    startDisaster(
+                        pendingDisasterType
+                    );
+
+                },500);
+            }
+
+         if(score % 10 === 0 && !endlessMode){
+
+                checkpointScore = score;
+
+                checkpointMessageIndex =
+                    currentMessageIndex + 1;
+
+                checkpointWeather =
+                    currentWeather;
+
+                showCheckpointText();
+
+                changeWeather();
+
+                pauseForMessage();
+            }
+        }
+
+        if(
+
+            bird.x + bird.width > pipe.x &&
+            bird.x < pipe.x + pipe.width &&
+
+            (
+                bird.y < pipe.top ||
+                bird.y + bird.height > pipe.bottom
+            )
+
+        ){
+            endGame();
+        }
+
+    });
+volcanoRocks.forEach(rock=>{
+
+    rock.x -= rock.speed;
+
+    rock.y += Math.sin(Date.now() * 0.01);
+
+    if(
+
+        bird.x + bird.width > rock.x - rock.size &&
+        bird.x < rock.x + rock.size &&
+        bird.y + bird.height > rock.y - rock.size &&
+        bird.y < rock.y + rock.size
+
+    ){
+
+        endGame();
+    }
+});
+
+volcanoRocks =
+    volcanoRocks.filter(
+        rock => rock.x > -60
+    );
+underwaterFish.forEach(fish=>{
+
+    fish.x -= fish.speed;
+
+    if(
+
+        bird.x + bird.width > fish.x &&
+        bird.x < fish.x + fish.width &&
+        bird.y + bird.height > fish.y &&
+        bird.y < fish.y + fish.height
+
+    ){
+        endGame();
+    }
+});
+
+spaceMeteors.forEach(meteor=>{
+
+    meteor.x -= meteor.speed;
+
+    meteor.y += Math.sin(Date.now() * 0.01);
+
+    if(
+
+        bird.x + bird.width > meteor.x - meteor.size &&
+        bird.x < meteor.x + meteor.size &&
+        bird.y + bird.height > meteor.y - meteor.size &&
+        bird.y < meteor.y + meteor.size
+
+    ){
+        endGame();
+    }
+});
+
+underwaterFish =
+    underwaterFish.filter(
+        fish => fish.x > -80
+    );
+
+spaceMeteors =
+    spaceMeteors.filter(
+        meteor => meteor.x > -80
+    );
+
+
+    pipes = pipes.filter(
+        pipe => pipe.x + pipe.width > -100
+    );
+
+if(
+pipes.length === 0 ||
+canvas.width - pipes[pipes.length - 1].x > 310
+){
+createPipe();
+}
+
+}
+
+function flap(){
+
+    if(!gameRunning) return;
+
+if(!gameStarted){
+
+    gameStarted = true;
+
+    gameRunning = true;
+
+   if(pipes.length === 0){
+    createPipe();
+}
+
+
+    gameLoop();
+}
+
+flapSound.currentTime = 0;
+
+flapSound.play();
+
+bird.velocity = currentJump;
+
+}
+
+function applyEnvironment(){
+
+
+if(mode === "endless"){
+
+    currentGravity = 0.26;
+
+    currentJump = -6.4;
+}
+
+if(mode === "story"){
+
+    currentGravity = 0.26;
+
+    currentJump = -6.4;
+}
+
+
+
+
+
+
+
+
+    currentPipeSpeed = pipeSpeed;
+
+    if(currentEnvironment === "earthquake"){
+
+        currentGravity = 0.32;
+    }
+
+    if(currentEnvironment === "blizzard"){
+        currentGravity = 0.18;
+
+        currentJump = -4.5;
+
+        currentPipeSpeed = pipeSpeed * 0.9;
+    }
+
+    if(currentEnvironment === "volcano"){
+
+        currentGravity = 0.31;
+
+        currentPipeSpeed = pipeSpeed * 1.15;
+    }
+
+ if(currentEnvironment === "space"){
+
+
+    currentGravity = 0.22;
+
+    currentJump = -5.1;
+
+    currentPipeSpeed = pipeSpeed * 0.7;
+
+    pipeGap = 210;
+}
+
+
+    if(currentEnvironment === "underwater"){
+
+        currentGravity = 0.24;
+
+        currentJump = -4.9;
+
+        currentPipeSpeed = pipeSpeed * 1.05;
+    }
+}
+
+if(mode !== "endless"){
+
+
+}
+
+function gameLoop(){
+
+    if(!gameRunning) return;
+applyEnvironment();
+
+
+ctx.save();
+
+let shakeX = 0;
+let shakeY = 0;
+
+if(currentEnvironment === "earthquake"){
+
+    shakeX =
+        Math.random() * 10 - 5;
+
+    shakeY =
+        Math.random() * 10 - 5;
+
+
+
+}
+
+ctx.translate(shakeX, shakeY);
+
+drawBackground();
+
+updateBird();
+
+updatePipes();
+
+drawPipes();
+drawVolcanoRocks();
+
+drawUnderwaterFish();
+
+drawSpaceMeteors();
+
+drawBird();
+
+
+ctx.restore();
+
+
+    requestAnimationFrame(gameLoop);
+}
+
+function startGame(){
+mode = "story";
+menuMusic.pause();
+
+menuMusic.currentTime = 0;
+
+currentEnvironment = "normal";
+
+
+endlessMode = false;
+
+    checkpointScore = 0;
+    checkpointMessageIndex = 0;
+    checkpointWeather = "day";
+
+    currentWeather = "day";
+currentEnvironment = "normal";
+
+    resetGame();
+
+    document
+        .getElementById("startScreen")
+        .style.display = "none";
+
+    gameRunning = true;
+
+    gameStarted = false;
+
+    gameLoop();
+}
+
+function startEndlessMode(){
+menuMusic.pause();
+menuMusic.currentTime = 0;
+
+mode = "endless";
+
+document
+   .getElementById("stageSelect")
+   .style.display = "none";
+document
+    .getElementById("gameOver")
+    .style.display = "none";
+
+document
+    .getElementById("gameOver")
+    .style.visibility = "hidden";
+
+
+    endlessMode = true;
+
+    checkpointScore = 0;
+    checkpointMessageIndex = 0;
+    checkpointWeather = "day";
+
+    currentWeather = "day";
+
+    pipes = [];
+volcanoRocks = [];
+underwaterFish = [];
+spaceMeteors = [];
+
+
+    bird.y = canvas.height / 2;
+    bird.velocity = 0;
+    bird.rotation = 0;
+
+    score = 0;
+
+    currentStage = 1;
+
+    currentMessageIndex = 0;
+
+    document
+        .getElementById("score")
+        .innerText = "0";
+
+    document
+        .getElementById("startScreen")
+        .style.display = "none";
+
+    gameRunning = true;
+
+    gameStarted = false;
+pipes = [];
+drawBackground();
+drawBird();
+
+    gameLoop();
+}
+
+
+function endGame(){
+stopEnvironmentSounds();
+deathSound.currentTime = 0;
+
+deathSound.play();
+
+bird.rotation = 0;
+    disasterAnimation = null;
+currentEnvironment = "normal";
+
+    gameRunning = false;
+bird.velocity = 0;
+    pendingDisaster = false;
+
+    document
+        .getElementById("messagePopup")
+        .style.display = "none";
+
+    document
+        .getElementById("gameOver")
+        .style.display = "flex";
+document
+    .getElementById("gameOver")
+    .style.visibility = "visible";
+
+
+    if(disasterStarted){
+
+        document
+            .getElementById("finalScore")
+            .innerText =
+            "ja jaake message padh.";
+
+        disasterStarted = false;
+
+    }else{
+
+        document
+            .getElementById("finalScore")
+            .innerText =
+           "Score: " + score +
+"\nStage: " + currentStage;
+menuMusic.play();
+    }
+}
+
+function restartGame(){
+
+    resetGame();
+pipes = [];
+volcanoRocks = [];
+underwaterFish = [];
+spaceMeteors = [];
+
+
+   document
+    .getElementById("gameOver")
+    .style.display = "none";
+
+document
+    .getElementById("gameOver")
+    .style.visibility = "hidden";
+
+retryMessageAt = null;
+pendingDisaster = false;
+disasterStarted = false;
+
+bird.velocity = 1.5;
+
+gameRunning = true;
+gameStarted = true;
+
+createPipe();
+
+gameLoop();
+
+}
+
+function fullRestart(){
+
+    pipes = [];
+volcanoRocks = [];
+underwaterFish = [];
+spaceMeteors = [];
+
+    bird.y = canvas.height/2;
+    bird.velocity = 0;
+
+    score = 0;
+
+    currentStage = 1;
+
+    currentWeather = "day";
+
+    currentMessageIndex = 0;
+
+    nextMessage = 20;
+
+    checkpointScore = 0;
+    checkpointMessageIndex = 0;
+    checkpointWeather = "day";
+
+    document
+        .getElementById("score")
+        .innerText = "0";
+
+    document
+        .getElementById("gameOver")
+        .style.display = "none";
+
+    document
+        .getElementById("startScreen")
+        .style.display = "flex";
+
+    gameRunning = false;
+
+    gameStarted = false;
+}
+
+
+function pauseForMessage(){
+
+    gameRunning = false;
+
+    document
+        .getElementById("messagePopup")
+        .style.display = "flex";
+
+    let msg =
+
+        birthdayMessages[
+            currentMessageIndex %
+            birthdayMessages.length
+        ];
+
+    document
+        .getElementById("messageSender")
+        .innerText =
+        "Message from: " + msg.from;
+
+    document
+        .getElementById("messagePrompt")
+        .style.display = "block";
+
+document
+.getElementById("messagePrompt")
+.innerText =
+"Do you wish to read it?";
+
+document
+.getElementById("messagePrompt")
+.style.display = "block";
+
+    document
+        .getElementById("choiceButtons")
+        .style.display = "flex";
+
+    document
+        .getElementById("messageButtons")
+        .style.display = "none";
+
+    document
+        .getElementById("fullMessage")
+        .style.display = "none";
+
+if(!endlessMode){
+
+currentMessageIndex++;
+
+unlockedMessages =
+Math.max(
+unlockedMessages,
+currentMessageIndex
+);
+}
+
+}
+
+function readMessage(){
+
+
+    document
+        .getElementById("choiceButtons")
+        .style.display = "none";
+
+    document
+        .getElementById("messagePrompt")
+        .style.display = "none";
+
+    document
+        .getElementById("fullMessage")
+        .style.display = "block";
+
+    document
+        .getElementById("messageButtons")
+        .style.display = "block";
+
+    let msg =
+
+        birthdayMessages[
+            (currentMessageIndex - 1)
+            %
+            birthdayMessages.length
+        ];
+
+paginateMessage(msg.text);
+
+showCurrentPage();
+}
+
+function rejectMessage(){
+
+    retryMessageAt = score + 5;
+
+    document
+        .getElementById("messagePopup")
+        .style.display = "none";
+
+gameRunning = true;
+
+gameStarted = false;
+
+bird.velocity = 0;
+
+    const disasterTypes = [
+
+    "volcano",
+    "earthquake",
+    "underwater",
+    "blizzard",
+    "space"
+
+];
+
+
+pendingDisasterType =
+
+    disasterTypes[
+        Math.floor(
+            Math.random() * disasterTypes.length
+        )
+    ];
+
+currentEnvironment =
+    pendingDisasterType;
+
+pendingDisaster = true;
+
+
+    disasterStarted = false;
+}
+
+function continueGame(){
+
+    document
+        .getElementById("messagePopup")
+        .style.display = "none";
+
+    document
+        .getElementById("fullMessage")
+        .style.display = "none";
+
+    document
+        .getElementById("messageButtons")
+        .style.display = "none";
+
+  bird.velocity = 1.5;
+currentEnvironment = "normal";
+    gameRunning = true;
+    gameStarted = true;
+
+    gameLoop();
+}
+
+
+function startDisaster(type){
+
+    disasterAnimation = {
+
+        type:type,
+        timer:0
+    };
+
+    animateDisaster();
+}
+
+function animateDisaster(){
+
+    if(!disasterAnimation) return;
+
+    drawBackground();
+
+    drawPipes();
+
+    drawBird();
+
+    disasterAnimation.timer++;
+
+    let t = disasterAnimation.timer;
+
+    if(disasterAnimation.type === "volcano"){
+        drawVolcano(t);
+    }
+
+    if(disasterAnimation.type === "earthquake"){
+        drawEarthquake(t);
+    }
+if(disasterAnimation.type === "underwater"){
+    drawFlood(t);
+}
+
+if(disasterAnimation.type === "blizzard"){
+    drawSnowstorm(t);
+}
+
+if(disasterAnimation.type === "space"){
+    drawSpaceDeath(t);
+}
+
+
+    if(t < 180){
+
+        requestAnimationFrame(
+            animateDisaster
+        );
+
+    }else{
+
+        endGame();
+    }
+}
+
+function drawVolcano(t){
+
+    let rise =
+        Math.min(t * 4, 220);
+
+    let volcanoY =
+        canvas.height -
+        groundHeight -
+        rise;
+
+    ctx.fillStyle = "#5b3924";
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        250,
+        canvas.height-groundHeight
+    );
+
+    ctx.lineTo(
+        420,
+        volcanoY
+    );
+
+    ctx.lineTo(
+        590,
+        canvas.height-groundHeight
+    );
+
+    ctx.fill();
+
+    if(t > 50){
+
+        ctx.fillStyle = "orange";
+
+        for(let i=0;i<25;i++){
+
+            let x =
+                420 +
+                (
+                    Math.random()*160 - 80
+                );
+
+            let y =
+                volcanoY -
+                (
+                    Math.random()*t*2
+                );
+
+            ctx.beginPath();
+
+            ctx.arc(
+                x,
+                y,
+                6,
+                0,
+                Math.PI*2
+            );
+
+            ctx.fill();
+        }
+    }
+
+    if(t > 90){
+
+        bird.rotation += 0.15;
+
+        bird.y -= 2;
+    }
+}
+
+function drawEarthquake(t){
+
+    let shake =
+        Math.sin(t * 0.8) * 12;
+
+    ctx.save();
+
+    ctx.translate(shake,0);
+
+    drawBackground();
+
+    drawPipes();
+
+    drawBird();
+
+    ctx.restore();
+
+    ctx.strokeStyle = "#000";
+
+    ctx.lineWidth = 6;
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+
+        canvas.width/2 - 150,
+
+        canvas.height-groundHeight
+    );
+
+    for(let i=0;i<12;i++){
+
+        ctx.lineTo(
+
+            canvas.width/2 - 150 + i*30,
+
+            canvas.height-groundHeight +
+
+            (
+                i%2===0 ? 40 : -20
+            )
+        );
+    }
+
+    ctx.stroke();
+
+    if(t > 100){
+
+        bird.y += 5;
+
+        bird.rotation += 0.08;
+    }
+}
+
+function drawFlood(t){
+
+    let waterHeight =
+
+        Math.min(
+            t * 3,
+            canvas.height
+        );
+
+    ctx.fillStyle =
+        "rgba(50,120,255,0.75)";
+
+    ctx.fillRect(
+
+        0,
+
+        canvas.height-waterHeight,
+
+        canvas.width,
+
+        waterHeight
+    );
+
+    for(let i=0;i<12;i++){
+
+        ctx.beginPath();
+
+        ctx.arc(
+
+            i*140 + (t*4)%120,
+
+            canvas.height-waterHeight,
+
+            30,
+
+            0,
+
+            Math.PI
+        );
+
+        ctx.fill();
+    }
+
+    if(t > 80){
+
+        bird.y += 2;
+
+        bird.rotation += 0.04;
+    }
+}
+
+function drawSnowstorm(t){
+
+    for(let i=0;i<180;i++){
+
+        ctx.fillStyle = "white";
+
+        let x =
+
+            (i * 23 + t * 3)
+
+            % canvas.width;
+
+        let y =
+
+            (i * 47 + t * 5)
+
+            % canvas.height;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            x,
+            y,
+            3,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fill();
+    }
+
+    ctx.fillStyle =
+
+        `rgba(
+            200,
+            220,
+            255,
+            ${Math.min(t/160,0.7)}
+        )`;
+
+    ctx.fillRect(
+
+        0,
+
+        0,
+
+        canvas.width,
+
+        canvas.height
+    );
+
+    if(t > 90){
+
+
+        bird.rotation = -0.3;
+    }
+}
+
+document.addEventListener("keydown", e=>{
+
+    if(
+
+        e.key === "w" ||
+        e.key === "W" ||
+        e.key === "ArrowUp" ||
+        e.code === "Space"
+
+    ){
+
+        e.preventDefault();
+
+        flap();
+    }
+});
+
+function drawSpaceDeath(t){
+
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    for(let i=0;i<80;i++){
+
+        ctx.fillStyle = "white";
+
+        ctx.fillRect(
+
+            (i * 97) % canvas.width,
+
+            (i * 53) % canvas.height,
+
+            2,
+
+            2
+        );
+    }
+
+    for(let i=0;i<8;i++){
+
+        let x =
+            canvas.width -
+            (t * 6 + i * 180);
+
+        let y =
+            80 + i * 60;
+
+        ctx.fillStyle = "#888";
+
+        ctx.beginPath();
+
+        ctx.arc(
+            x,
+            y,
+            22,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+    }
+
+    if(t > 90){
+
+        bird.rotation += 0.08;
+
+        bird.y += 1.5;
+    }
+}
+
+
+document.addEventListener("mousedown", ()=>{
+
+    flap();
+});
+
+
+function openFullGallery(){
+
+document
+.getElementById("startScreen")
+.style.display = "none";
+    gameRunning = false;
+
+    document
+        .getElementById("gallery")
+        .style.display = "flex";
+
+    let container =
+
+        document.getElementById(
+            "galleryButtons"
+        );
+
+    container.innerHTML = "";
+
+    birthdayMessages.forEach(msg=>{
+
+        let btn =
+            document.createElement("button");
+
+        btn.innerText = msg.from;
+
+        btn.onclick = ()=>{
+
+            document
+                .getElementById(
+                    "galleryMessage"
+                )
+                .style.display = "block";
+
+            document
+                .getElementById(
+                    "galleryMessage"
+                )
+                .innerText =
+
+                "Message from: " +
+                msg.from +
+
+                "\n\n" +
+
+                msg.text;
+        };
+
+        container.appendChild(btn);
+    });
+}
+
+function openGallery(){
+
+    gameRunning = false;
+
+    document
+        .getElementById("gameOver")
+        .style.visibility = "hidden";
+
+    document
+        .getElementById("gallery")
+        .style.display = "flex";
+
+    let container =
+        document.getElementById(
+            "galleryButtons"
+        );
+
+    container.innerHTML = "";
+
+    birthdayMessages
+        .slice(0, unlockedMessages)
+        .forEach(msg=>{
+
+            let btn =
+                document.createElement("button");
+
+            btn.innerText = msg.from;
+
+            btn.onclick = ()=>{
+
+                document
+                    .getElementById(
+                        "galleryMessage"
+                    )
+                    .style.display = "block";
+
+                document
+                    .getElementById(
+                        "galleryMessage"
+                    )
+                    .innerText =
+
+                        "Message from: " +
+                        msg.from +
+                        "\n\n" +
+                        msg.text;
+            };
+
+            container.appendChild(btn);
+        });
+}
+
+
+function closeGallery(){
+
+    document
+        .getElementById("gallery")
+        .style.display = "none";
+
+    document
+        .getElementById("galleryMessage")
+        .style.display = "none";
+
+    if(
+        document
+            .getElementById("gameOver")
+            .style.display === "flex"
+    ){
+
+        document
+            .getElementById("gameOver")
+            .style.visibility = "visible";
+
+        return;
+    }
+
+    if(gameStarted){
+
+        gameRunning = true;
+        gameLoop();
+
+    }else{
+
+        document
+            .getElementById("startScreen")
+            .style.display = "flex";
+    }
+}
+function openEndlessMenu(){
+
+    document
+        .getElementById("stageSelect")
+        .style.display = "none";
+
+    document
+        .getElementById("endlessMenu")
+        .style.display = "flex";
+}
+
+function closeEndlessMenu(){
+
+    document
+        .getElementById("endlessMenu")
+        .style.display = "none";
+
+    document
+        .getElementById("stageSelect")
+        .style.display = "flex";
+}
+
+function startSpecificEndless(type){
+
+    endlessType = type;
+
+    if(type === "classic"){
+        currentEnvironment = "normal";
+    }else if(type === "chaos"){
+        currentEnvironment = "normal";
+    }else if(type === "disaster"){
+
+        const disasterOnly = [
+            "earthquake",
+            "blizzard",
+            "volcano",
+            "space",
+            "underwater"
+        ];
+
+        currentEnvironment =
+            disasterOnly[
+                Math.floor(
+                    Math.random() *
+                    disasterOnly.length
+                )
+            ];
+
+    }else{
+        currentEnvironment = type;
+    }
+
+    applyEnvironment();
+
+stopEnvironmentSounds();
+
+if(currentEnvironment === "blizzard"){
+    blizzardSound.play();
+}
+
+if(currentEnvironment === "volcano"){
+    volcanoSound.play();
+}
+
+if(currentEnvironment === "space"){
+    spaceSound.play();
+}
+
+if(currentEnvironment === "underwater"){
+    underwaterSound.play();
+
+if(currentEnvironment === "earthquake"){
+    earthquakeSound.play();
+}
+
+}
+
+
+    document
+        .getElementById("endlessMenu")
+        .style.display = "none";
+
+    startEndlessMode();
+}
+
+
+function openStageSelect(){
+
+    gameRunning = false;
+
+    document
+        .getElementById("startScreen")
+        .style.display = "none";
+
+    document
+        .getElementById("gameOver")
+        .style.visibility = "hidden";
+
+    document
+        .getElementById("gallery")
+        .style.display = "none";
+
+    document
+        .getElementById("stageSelect")
+        .style.display = "flex";
+
+    renderStageButtons();
+}
+
+function renderStageButtons(){
+
+    const container =
+        document.getElementById("stageButtons");
+
+    container.innerHTML = "";
+
+    for(
+    let i = 1;
+    i <= birthdayMessages.length + 1;
+    i++
+){
+
+
+        const btn =
+            document.createElement("button");
+
+        if(i === birthdayMessages.length + 1){
+
+            btn.innerText = "Endless Mode";
+
+        }else{
+
+            btn.innerText = "Stage " + i;
+        }
+
+        btn.onclick = ()=>{
+
+            if(i === birthdayMessages.length + 1){
+
+                openEndlessMenu();
+
+            }else{
+
+                loadStage(i);
+            }
+        };
+
+        container.appendChild(btn);
+    }
+}
+
+
+
+function closeStageSelect(){
+
+    document
+        .getElementById("stageSelect")
+        .style.display = "none";
+
+    if(
+        document
+            .getElementById("gameOver")
+            .style.display === "flex"
+    ){
+
+        document
+            .getElementById("gameOver")
+            .style.visibility = "visible";
+
+        return;
+    }
+
+    document
+        .getElementById("startScreen")
+        .style.display = "flex";
+}
+
+function loadStage(stage){
+    pipes = [];
+    currentEnvironment = "normal";
+    endlessMode = false;
+    mode = "story";
+    
+    currentGravity = 0.26;
+
+    currentJump = -6.4;
+
+    bird.y = canvas.height / 2;
+    bird.velocity = 0;
+    bird.rotation = 0;
+    score = 0;
+    currentStage = stage;
+    currentMessageIndex = stage - 1;
+    checkpointScore = score;
+    checkpointMessageIndex = currentMessageIndex;
+    checkpointWeather = currentWeather;
+
+    unlockedMessages = Math.max(unlockedMessages, stage);
+
+    document.getElementById("score").innerText = "Stage " + stage;
+    currentEnvironment = "normal";
+    currentPipeSpeed = 3;
+    pipeGap = 190;
+
+    document.getElementById("stageSelect").style.display = "none";
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("gameOver").style.display = "none";
+    document.getElementById("gameOver").style.visibility = "visible";
+
+    retryMessageAt = null;
+    pendingDisaster = false;
+    disasterStarted = false;
+    bird.x = 180;
+    gameRunning = true;
+    gameStarted = false;
+    bird.velocity = 0;
+    bird.y = canvas.height / 2;
+
+    createPipe();
+    drawBackground();
+    drawPipes();
+    drawBird();
+}
+document.addEventListener("click", ()=>{
+
+    if(menuMusic.paused){
+
+        menuMusic.play();
+
+    }
+
+},{ once:true });
+
+
+window.addEventListener("resize", ()=>{
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+</script>
+
+</body>
+</html>
+
+
